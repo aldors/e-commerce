@@ -123,7 +123,9 @@ public class AuthServiceImpl implements AuthService {
         RefreshToken tokenEntity = refreshTokenRepository.findByToken(refreshToken)
                 .orElseThrow(() -> new RefreshTokenNoEncontradoException(refreshToken));
 
-        if(tokenEntity.getExpirationDate().isBefore(LocalDateTime.now())){
+        LocalDateTime expirationDate = tokenEntity.getExpirationDate();
+
+        if(expirationDate == null || expirationDate.isBefore(LocalDateTime.now())){
             refreshTokenRepository.deleteByToken(refreshToken); // Eliminar el token expirado de la base de datos
             throw new RefreshTokenExpiradoException(refreshToken);
         }
