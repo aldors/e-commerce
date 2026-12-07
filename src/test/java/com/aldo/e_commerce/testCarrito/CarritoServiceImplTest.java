@@ -117,14 +117,14 @@ public class CarritoServiceImplTest {
         SecurityContextHolder.setContext(securityContext);
 
         // --- Mockear repositorio de usuario ---
-        when(usuarioRepository.findByEmail(usuario.getEmail())).thenReturn(Optional.of(usuario));
+        when(usuarioRepository.findByEmailIgnoreCase(usuario.getEmail())).thenReturn(Optional.of(usuario));
     }
 
     // Tests conde todo sale bien (happy path -> camino feliz)
     @Test
     void deberiaObtenerCarrito(){
 
-        when(usuarioRepository.findByEmail(usuario.getEmail()))
+        when(usuarioRepository.findByEmailIgnoreCase(usuario.getEmail()))
                                 .thenReturn(Optional.of(usuario));
 
         when(carritoRepository.findByUsuarioId(usuario.getId()))
@@ -144,7 +144,7 @@ public class CarritoServiceImplTest {
     @Test
     void deberiaCrearUnCarritoSiNoExiste(){
         
-        when(usuarioRepository.findByEmail(usuario.getEmail())).thenReturn(Optional.of(usuario));
+        when(usuarioRepository.findByEmailIgnoreCase(usuario.getEmail())).thenReturn(Optional.of(usuario));
 
         // Simular que no existe carrito
         when(carritoRepository.findByUsuarioId(usuario.getId())).thenReturn(Optional.empty());
@@ -161,7 +161,7 @@ public class CarritoServiceImplTest {
     @Test
     void deberiaAgregarProductoAlCarrito(){
 
-        when(usuarioRepository.findByEmail(usuario.getEmail()))
+        when(usuarioRepository.findByEmailIgnoreCase(usuario.getEmail()))
                                 .thenReturn(Optional.of(usuario));
 
         when(carritoRepository.findByUsuarioId(usuario.getId()))
@@ -185,7 +185,7 @@ public class CarritoServiceImplTest {
     @Test
     void deberiaEliminarProducto(){
 
-        when(usuarioRepository.findByEmail(usuario.getEmail())).thenReturn(Optional.of(usuario));
+        when(usuarioRepository.findByEmailIgnoreCase(usuario.getEmail())).thenReturn(Optional.of(usuario));
         when(carritoRepository.findByUsuarioId(usuario.getId())).thenReturn(Optional.of(carrito));
 
         when(carritoRepository.save(any(Carrito.class))).thenReturn(carrito);
@@ -204,7 +204,7 @@ public class CarritoServiceImplTest {
     @Test
     void deberiaLanzarExcepcionSiNoSeEncuentraElProducto(){
 
-        when(usuarioRepository.findByEmail(usuario.getEmail()))
+        when(usuarioRepository.findByEmailIgnoreCase(usuario.getEmail()))
                                 .thenReturn(Optional.of(usuario));
 
         when(carritoRepository.findByUsuarioId(usuario.getId()))
@@ -220,7 +220,7 @@ public class CarritoServiceImplTest {
     @Test
     void deberiaLanzarExcpecionSiElProductoEstaInactivo(){
 
-        when(usuarioRepository.findByEmail(usuario.getEmail()))
+        when(usuarioRepository.findByEmailIgnoreCase(usuario.getEmail()))
                                 .thenReturn(Optional.of(usuario));
 
         when(carritoRepository.findByUsuarioId(usuario.getId()))
@@ -235,7 +235,7 @@ public class CarritoServiceImplTest {
     @Test
     void deberiaLanzarExcepcionCuandoNoHayStockSuficiente(){
         
-        when(usuarioRepository.findByEmail(usuario.getEmail()))
+        when(usuarioRepository.findByEmailIgnoreCase(usuario.getEmail()))
                                 .thenReturn(Optional.of(usuario));
 
         when(carritoRepository.findByUsuarioId(usuario.getId()))

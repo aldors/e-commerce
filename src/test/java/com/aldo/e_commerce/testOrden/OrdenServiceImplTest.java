@@ -126,7 +126,7 @@ public class OrdenServiceImplTest {
         SecurityContextHolder.setContext(securityContext);
 
         // Mock básico de repositorios
-        when(usuarioRepository.findByEmail(usuario.getEmail())).thenReturn(Optional.of(usuario));
+        when(usuarioRepository.findByEmailIgnoreCase(usuario.getEmail())).thenReturn(Optional.of(usuario));
         
     }
 

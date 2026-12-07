@@ -127,9 +127,9 @@ public class AuthServiceImplTest {
     @Test
     void deberiaRegistrarCorrectamente(){
 
-        when(usuarioRepository.findByEmail(registroRequest.getEmail())).thenReturn(Optional.empty());
+        when(usuarioRepository.findByEmailIgnoreCase(registroRequest.getEmail())).thenReturn(Optional.empty());
         when(passwordEncoder.encode(registroRequest.getPassword())).thenReturn("encodedPassword");
-        when(usuarioRepository.save(any(Usuario.class))).thenReturn(usuario);
+        when(usuarioRepository.saveAndFlush(any(Usuario.class))).thenReturn(usuario);
 
         RegistroResponse registroResponse = authServiceImpl.registro(registroRequest);
 
@@ -137,7 +137,7 @@ public class AuthServiceImplTest {
         assertEquals(usuario.getNombre(), registroResponse.getNombre());
         assertEquals("USER", registroResponse.getRole());
 
-        verify(usuarioRepository).save(any(Usuario.class));
+        verify(usuarioRepository).saveAndFlush(any(Usuario.class));
     }
 
     @Test
@@ -156,7 +156,7 @@ public class AuthServiceImplTest {
 
         when(jwtService.generateAccessToken(userDetails)).thenReturn("access-token");
         when(jwtService.generateRefreshToken(userDetails)).thenReturn("refresh-token");
-        when(usuarioRepository.findByEmail(loginRequest.getEmail())).thenReturn(Optional.of(usuario));
+        when(usuarioRepository.findByEmailIgnoreCase(loginRequest.getEmail())).thenReturn(Optional.of(usuario));
         when(refreshTokenRepository.save(any(RefreshToken.class))).thenReturn(new RefreshToken());
 
         AuthResponse authResponse = authServiceImpl.login(loginRequest);
@@ -212,7 +212,7 @@ public class AuthServiceImplTest {
     @Test
     void deberiaActualizarElNombre(){
 
-        when(usuarioRepository.findByEmail(usuario.getEmail())).thenReturn(Optional.of(usuario));
+        when(usuarioRepository.findByEmailIgnoreCase(usuario.getEmail())).thenReturn(Optional.of(usuario));
         when(usuarioRepository.save(any(Usuario.class))).thenReturn(usuario);
 
         authServiceImpl.actualizarNombre(nombreUsuarioRequest);
@@ -222,8 +222,8 @@ public class AuthServiceImplTest {
 
     @Test
     void deberiaActualizarEmail(){
-        when(usuarioRepository.findByEmail(usuario.getEmail())).thenReturn(Optional.of(usuario));
-        when(usuarioRepository.findByEmail(emailUsuarioRequest.getEmail())).thenReturn(Optional.empty());
+        when(usuarioRepository.findByEmailIgnoreCase(usuario.getEmail())).thenReturn(Optional.of(usuario));
+        when(usuarioRepository.findByEmailIgnoreCase(emailUsuarioRequest.getEmail())).thenReturn(Optional.empty());
         when(usuarioRepository.save(any(Usuario.class))).thenReturn(usuario);
 
         authServiceImpl.actualizarEmail(emailUsuarioRequest);
@@ -233,7 +233,7 @@ public class AuthServiceImplTest {
 
     @Test
     void deberiaActualizarContraseña(){
-        when(usuarioRepository.findByEmail(usuario.getEmail())).thenReturn(Optional.of(usuario));
+        when(usuarioRepository.findByEmailIgnoreCase(usuario.getEmail())).thenReturn(Optional.of(usuario));
 
         when(passwordEncoder.matches(contraseñalUsuariorequest.getPasswordActual(), usuario.getPassword())).thenReturn(true);
         when(passwordEncoder.matches(contraseñalUsuariorequest.getPasswordNueva(), usuario.getPassword())).thenReturn(false);
@@ -250,7 +250,7 @@ public class AuthServiceImplTest {
     @Test
     void deberiaLanzarExcepcionSiYaHayUnEmailRegistrado(){
 
-        when(usuarioRepository.findByEmail(registroRequest.getEmail())).thenReturn(Optional.of(usuario));
+        when(usuarioRepository.findByEmailIgnoreCase(registroRequest.getEmail())).thenReturn(Optional.of(usuario));
 
         assertThrows(EmailYaExistenteException.class, () -> authServiceImpl.registro(registroRequest));
     }
@@ -283,7 +283,7 @@ public class AuthServiceImplTest {
     @Test
     void deberiaLanzarExcepcionSiUsuarioNoEncontrado(){
 
-        when(usuarioRepository.findByEmail(usuario.getEmail())).thenReturn(Optional.empty());
+        when(usuarioRepository.findByEmailIgnoreCase(usuario.getEmail())).thenReturn(Optional.empty());
 
         //Este test funciona para los 3 metodos donde busca a un usuario, solo se cambia authServiceImpl.actualizarNombre por
         // por authServiceImpl.(Aqui el nombre del metodo -> actualizarEmail o actualizarContraseña)
@@ -295,7 +295,7 @@ public class AuthServiceImplTest {
 
         nombreUsuarioRequest.setNombre(usuario.getNombre());
 
-        when(usuarioRepository.findByEmail(usuario.getEmail())).thenReturn(Optional.of(usuario));
+        when(usuarioRepository.findByEmailIgnoreCase(usuario.getEmail())).thenReturn(Optional.of(usuario));
 
         assertThrows(NuevoNombreDiferenteException.class, () -> authServiceImpl.actualizarNombre(nombreUsuarioRequest));
     }
@@ -305,7 +305,7 @@ public class AuthServiceImplTest {
         
         emailUsuarioRequest.setEmail(usuario.getEmail());
         
-        when(usuarioRepository.findByEmail(usuario.getEmail())).thenReturn(Optional.of(usuario));
+        when(usuarioRepository.findByEmailIgnoreCase(usuario.getEmail())).thenReturn(Optional.of(usuario));
 
         assertThrows(NuevoEmailDiferenteException.class, () -> authServiceImpl.actualizarEmail(emailUsuarioRequest));
     }
@@ -315,7 +315,7 @@ public class AuthServiceImplTest {
 
         contraseñalUsuariorequest.setPasswordActual("Esta contraseña actual es incorrecta");
 
-        when(usuarioRepository.findByEmail(usuario.getEmail())).thenReturn(Optional.of(usuario));
+        when(usuarioRepository.findByEmailIgnoreCase(usuario.getEmail())).thenReturn(Optional.of(usuario));
 
         assertThrows(ContraseñaActualIncorrecta.class, () -> authServiceImpl.actualizarContraseña(contraseñalUsuariorequest));
     }
@@ -326,7 +326,7 @@ public class AuthServiceImplTest {
         contraseñalUsuariorequest.setPasswordActual("contraseñaActual");
         contraseñalUsuariorequest.setPasswordNueva("contraseñaActual");
 
-        when(usuarioRepository.findByEmail(usuario.getEmail())).thenReturn(Optional.of(usuario));
+        when(usuarioRepository.findByEmailIgnoreCase(usuario.getEmail())).thenReturn(Optional.of(usuario));
         when(passwordEncoder.matches("contraseñaActual", usuario.getPassword())).thenReturn(true);
         when(passwordEncoder.matches("contraseñaActual", usuario.getPassword())).thenReturn(true);
 
