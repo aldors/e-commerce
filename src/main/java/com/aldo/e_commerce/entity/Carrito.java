@@ -36,5 +36,6 @@ public class Carrito {
     private Usuario usuario;
 
     @OneToMany(mappedBy = "carrito", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
     private List<CarritoItem> items = new ArrayList<>();
 }

@@ -49,6 +49,7 @@ public class Orden {
     private LocalDateTime fecha;
 
     @OneToMany(mappedBy = "orden", cascade = CascadeType.ALL)
+    @Builder.Default
     private List<OrdenDetalle> detalles = new ArrayList<>();
 
     @PrePersist
