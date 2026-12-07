@@ -1,5 +1,6 @@
 package com.aldo.e_commerce.exception;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -74,6 +75,18 @@ public class GlobalExceptionHandler {
         );
 
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(apiError);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiError> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
+
+        ApiError apiError = new ApiError(
+                HttpStatus.CONFLICT.value(),
+                "Conflicto de integridad de datos",
+                List.of("No fue posible procesar la solicitud debido a una restricción de datos")
+        );
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(apiError);
     }
 
     // Cuenta desactivada

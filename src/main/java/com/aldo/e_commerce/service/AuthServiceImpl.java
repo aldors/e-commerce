@@ -3,6 +3,7 @@ package com.aldo.e_commerce.service;
 import java.time.LocalDateTime;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -61,7 +62,7 @@ public class AuthServiceImpl implements AuthService {
     @Override 
     public RegistroResponse registro(RegistroRequest request){
 
-        if(usuarioRepository.findByEmail(request.getEmail()).isPresent()){
+        if(usuarioRepository.findByEmailIgnoreCase(request.getEmail()).isPresent()){
             throw new EmailYaExistenteException(request.getEmail());
         }
 
@@ -71,9 +72,14 @@ public class AuthServiceImpl implements AuthService {
         // Encriptar la contraseña antes de guardar el usuario ya que el mapeo no lo hace debido a que el PasswordEncoder no es parte del RegistroMapper
         usuario.setPassword(passwordEncoder.encode(request.getPassword()));
 
-        Usuario usuarioGuardado = usuarioRepository.save(usuario);
-        
-        return RegistroMapper.toResponse(usuarioGuardado);
+        try {
+            
+            Usuario usuarioGuardado = usuarioRepository.saveAndFlush(usuario);
+            return RegistroMapper.toResponse(usuarioGuardado);
+            
+        } catch (DataIntegrityViolationException ex) {
+            throw new EmailYaExistenteException(request.getEmail());
+        }
     }
 
     @Override
@@ -90,7 +96,7 @@ public class AuthServiceImpl implements AuthService {
         // Aqui se usa el UserDetailsByEmailService para cargar el usuario por email en lugar de por username, ya que en este caso el email es el identificador único del usuario
         UserDetails userDetails = userDetailsService.loadUserByUsername(request.getEmail());
 
-        Usuario usuario = usuarioRepository.findByEmail(request.getEmail())
+        Usuario usuario = usuarioRepository.findByEmailIgnoreCase(request.getEmail())
         .orElseThrow(() -> new UsuarioNoEncontradoException());
         
         refreshTokenRepository.deleteByUsuario(usuario);
@@ -166,7 +172,7 @@ public class AuthServiceImpl implements AuthService {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String email = authentication.getName();
 
-        Usuario usuario = usuarioRepository.findByEmail(email).orElseThrow(() -> new UsuarioNoEncontradoException());
+        Usuario usuario = usuarioRepository.findByEmailIgnoreCase(email).orElseThrow(() -> new UsuarioNoEncontradoException());
 
         if(usuario.getNombre().equals(request.getNombre())){
             throw new NuevoNombreDiferenteException();
@@ -185,13 +191,13 @@ public class AuthServiceImpl implements AuthService {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String emailActual = authentication.getName();
 
-        Usuario usuario = usuarioRepository.findByEmail(emailActual).orElseThrow(() -> new UsuarioNoEncontradoException());
+        Usuario usuario = usuarioRepository.findByEmailIgnoreCase(emailActual).orElseThrow(() -> new UsuarioNoEncontradoException());
 
         if(usuario.getEmail().equals(request.getEmail())){
             throw new NuevoEmailDiferenteException();
         }
 
-        if(usuarioRepository.findByEmail(request.getEmail()).isPresent()){
+        if(usuarioRepository.findByEmailIgnoreCase(request.getEmail()).isPresent()){
             throw new EmailYaExistenteException(request.getEmail());
         }
 
@@ -220,7 +226,7 @@ public class AuthServiceImpl implements AuthService {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String emailActual = authentication.getName();
 
-        Usuario usuario = usuarioRepository.findByEmail(emailActual).orElseThrow(() -> new UsuarioNoEncontradoException());
+        Usuario usuario = usuarioRepository.findByEmailIgnoreCase(emailActual).orElseThrow(() -> new UsuarioNoEncontradoException());
 
         if(!passwordEncoder.matches(request.getPasswordActual(), usuario.getPassword())){
             throw new ContraseñaActualIncorrecta();

@@ -1,5 +1,7 @@
 package com.aldo.e_commerce.entity;
 
+import java.util.Locale;
+
 import com.aldo.e_commerce.enums.Role;
 
 import jakarta.persistence.Column;
@@ -48,8 +50,16 @@ public class Usuario {
     @PrePersist
     public void prePersist() {
 
+        normalizarEmail();
+
         if (this.activo == null) {
             this.activo = true;
+        }
+    }
+
+    private void normalizarEmail() {
+        if (this.email != null) {
+            this.email = this.email.trim().toLowerCase(Locale.ROOT);
         }
     }
 
